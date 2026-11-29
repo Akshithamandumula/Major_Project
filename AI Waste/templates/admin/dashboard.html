@@ -1,0 +1,161 @@
+{% extends 'base.html' %}
+{% block title %}Admin Dashboard – Recycle AI{% endblock %}
+{% block content %}
+<div class="layout-wrapper">
+  {% include 'admin/_sidebar.html' %}
+  <div class="main-content">
+    <div class="page-header">
+      <h1><i class="bi bi-speedometer2 me-2"></i>Admin Dashboard</h1>
+      <p>Welcome back, <strong>{{ current_user.username }}</strong> — System overview at a glance</p>
+    </div>
+
+    <!-- Stat Cards -->
+    <div class="row g-3 mb-4">
+      <div class="col-sm-6 col-xl-3">
+        <div class="stat-card bg-grad-pink">
+          <div class="stat-icon"><i class="bi bi-people"></i></div>
+          <div class="stat-value">{{ total_users }}</div>
+          <div class="stat-label">Total Users</div>
+          <div class="stat-sub">{{ active_users }} active</div>
+        </div>
+      </div>
+      <div class="col-sm-6 col-xl-3">
+        <div class="stat-card bg-grad-purple">
+          <div class="stat-icon"><i class="bi bi-images"></i></div>
+          <div class="stat-value">{{ '{:,}'.format(total_images) }}</div>
+          <div class="stat-label">Dataset Images</div>
+          <div class="stat-sub">{{ num_classes }} classes</div>
+        </div>
+      </div>
+      <div class="col-sm-6 col-xl-3">
+        <div class="stat-card bg-grad-teal">
+          <div class="stat-icon"><i class="bi bi-graph-up"></i></div>
+          <div class="stat-value">{{ perf_p.accuracy if perf_p else '—' }}%</div>
+          <div class="stat-label">Proposed Accuracy</div>
+          <div class="stat-sub">{{ perf_e.accuracy if perf_e else '—' }}% existing</div>
+        </div>
+      </div>
+      <div class="col-sm-6 col-xl-3">
+        <div class="stat-card bg-grad-orange">
+          <div class="stat-icon"><i class="bi bi-lightning-charge"></i></div>
+          <div class="stat-value">{{ total_predictions }}</div>
+          <div class="stat-label">Total Predictions</div>
+          <div class="stat-sub">All users combined</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Performance Metrics Row -->
+    {% if perf_e and perf_p %}
+    <div class="row g-3 mb-4">
+      <div class="col-md-6">
+        <div class="card h-100">
+          <div class="card-header"><i class="bi bi-robot me-2"></i>Existing Model Performance</div>
+          <div class="card-body">
+            <div class="row g-2">
+              {% for label, val in [('Accuracy', perf_e.accuracy), ('Precision', perf_e.precision_score), ('Recall', perf_e.recall_score), ('F1-Score', perf_e.f1_score)] %}
+              <div class="col-6">
+                <div class="metric-pill w-100">
+                  <div class="mp-val">{{ val }}%</div>
+                  <div class="mp-lbl">{{ label }}</div>
+                </div>
+              </div>
+              {% endfor %}
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="col-md-6">
+        <div class="card h-100">
+          <div class="card-header"><i class="bi bi-stars me-2"></i>Proposed Model Performance</div>
+          <div class="card-body">
+            <div class="row g-2">
+              {% for label, val in [('Accuracy', perf_p.accuracy), ('Precision', perf_p.precision_score), ('Recall', perf_p.recall_score), ('F1-Score', perf_p.f1_score)] %}
+              <div class="col-6">
+                <div class="metric-pill w-100" style="border-color:var(--pink-200);">
+                  <div class="mp-val" style="color:var(--pink-500);">{{ val }}%</div>
+                  <div class="mp-lbl">{{ label }}</div>
+                </div>
+              </div>
+              {% endfor %}
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+    {% endif %}
+
+    <!-- Charts Row -->
+    <div class="row g-3 mb-4">
+      <div class="col-lg-8">
+        <div class="graph-card">
+          <div class="graph-title"><i class="bi bi-graph-up"></i>User Activity & Predictions (12 months)</div>
+          <div style="height:260px;"><canvas id="userActivityChart"></canvas></div>
+        </div>
+      </div>
+      <div class="col-lg-4">
+        <div class="card h-100">
+          <div class="card-header"><i class="bi bi-info-circle me-2"></i>Quick Stats</div>
+          <div class="card-body">
+            <div class="mb-3">
+              <div class="d-flex justify-content-between mb-1"><span style="font-size:.85rem;">Active Users</span><strong>{{ active_users }}/{{ total_users }}</strong></div>
+              <div class="progress" style="height:8px;"><div class="progress-bar progress-bar-pink" style="width:{{ (active_users / total_users * 100) | int if total_users > 0 else 0 }}%"></div></div>
+            </div>
+            <div class="mb-3">
+              <div class="d-flex justify-content-between mb-1"><span style="font-size:.85rem;">Model Improvement</span><strong style="color:#28a745;">+{{ ((perf_p.accuracy - perf_e.accuracy) | round(2)) if perf_e and perf_p else 0 }}%</strong></div>
+              <div class="progress" style="height:8px;"><div class="progress-bar" style="background:#28a745;width:75%;"></div></div>
+            </div>
+            <div class="mb-3">
+              <div class="d-flex justify-content-between mb-1"><span style="font-size:.85rem;">Proposed Accuracy</span><strong>{{ perf_p.accuracy if perf_p else '—' }}%</strong></div>
+              <div class="progress" style="height:8px;"><div class="progress-bar progress-bar-pink" style="width:{{ perf_p.accuracy if perf_p else 0 }}%"></div></div>
+            </div>
+            <hr style="border-color:var(--pink-100);">
+            <div class="d-grid gap-2">
+              <a href="{{ url_for('admin_users') }}" class="btn-pink-outline text-center py-1" style="font-size:.85rem;"><i class="bi bi-people me-1"></i>Manage Users</a>
+              <a href="{{ url_for('admin_training') }}" class="btn-pink text-center py-1" style="font-size:.85rem;"><i class="bi bi-cpu me-1"></i>Train Models</a>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Recent Predictions -->
+    {% if recent_preds %}
+    <div class="card">
+      <div class="card-header d-flex justify-content-between align-items-center">
+        <span><i class="bi bi-clock-history me-2"></i>Recent Predictions</span>
+        <a href="{{ url_for('admin_predictions') }}" class="btn-pink-outline py-1 px-3" style="font-size:.8rem;">View All</a>
+      </div>
+      <div class="card-body p-0">
+        <div class="table-responsive">
+          <table class="table table-pink table-hover mb-0">
+            <thead><tr><th>#</th><th>User</th><th>Existing Prediction</th><th>Proposed Prediction</th><th>Confidence</th><th>Date</th></tr></thead>
+            <tbody>
+              {% for p in recent_preds %}
+              <tr>
+                <td>{{ p.id }}</td>
+                <td>{{ p.user.username }}</td>
+                <td>{{ p.existing_pred }}</td>
+                <td><span class="result-badge" style="font-size:.75rem;">{{ p.proposed_pred }}</span></td>
+                <td><span class="fw-700 text-pink">{{ p.proposed_conf }}%</span></td>
+                <td style="font-size:.8rem;color:#9c7ba8;">{{ p.created_at.strftime('%Y-%m-%d %H:%M') }}</td>
+              </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+    {% endif %}
+  </div>
+</div>
+{% endblock %}
+{% block scripts %}
+<script>
+  initDashboardCharts(
+    {{ months }},
+    {{ user_counts }},
+    {{ pred_counts }}
+  );
+</script>
+{% endblock %}

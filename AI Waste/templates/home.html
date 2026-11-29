@@ -1,0 +1,185 @@
+{% extends 'base.html' %}
+{% block title %}Recycle AI – AI-Powered Waste Classification{% endblock %}
+{% block content %}
+
+<!-- HERO -->
+<section class="hero-section">
+  <div class="container">
+    <div class="row align-items-center">
+      <div class="col-lg-7 fade-in-up">
+        <div class="hero-float-badge"><i class="bi bi-stars"></i> Powered by Deep Learning</div>
+        <h1 class="hero-title">Smart Solid Waste<br>Classification with AI</h1>
+        <p class="hero-sub mt-3">Recycle AI uses computer vision and transfer learning to automatically identify and classify waste materials — faster, smarter, and greener.</p>
+        <div class="mt-4 d-flex gap-3 flex-wrap">
+          {% if current_user.is_authenticated %}
+            {% if current_user.role == 'admin' %}
+              <a href="{{ url_for('admin_dashboard') }}" class="btn btn-light btn-lg fw-700 rounded-xl px-4"><i class="bi bi-speedometer2 me-2"></i>Admin Dashboard</a>
+            {% else %}
+              <a href="{{ url_for('user_dashboard') }}" class="btn btn-light btn-lg fw-700 rounded-xl px-4"><i class="bi bi-cloud-upload me-2"></i>Classify Waste Now</a>
+            {% endif %}
+          {% else %}
+            <a href="{{ url_for('register') }}" class="btn btn-light btn-lg fw-700 rounded-xl px-4"><i class="bi bi-person-plus me-2"></i>Get Started Free</a>
+            <a href="{{ url_for('login') }}" class="btn btn-outline-light btn-lg rounded-xl px-4"><i class="bi bi-box-arrow-in-right me-2"></i>Login</a>
+          {% endif %}
+        </div>
+      </div>
+      <div class="col-lg-5 text-center mt-5 mt-lg-0">
+        <div style="font-size:9rem;filter:drop-shadow(0 8px 24px rgba(0,0,0,0.2));">♻️</div>
+      </div>
+    </div>
+    <!-- Quick Stats -->
+    <div class="row g-3 mt-5">
+      <div class="col-6 col-md-3">
+        <div class="text-center p-3" style="background:rgba(255,255,255,.15);border-radius:12px;backdrop-filter:blur(8px);">
+          <div class="fw-800 fs-3">{{ stats.users }}+</div>
+          <div style="font-size:.82rem;opacity:.85;">Registered Users</div>
+        </div>
+      </div>
+      <div class="col-6 col-md-3">
+        <div class="text-center p-3" style="background:rgba(255,255,255,.15);border-radius:12px;backdrop-filter:blur(8px);">
+          <div class="fw-800 fs-3">{{ stats.classes }}</div>
+          <div style="font-size:.82rem;opacity:.85;">Waste Categories</div>
+        </div>
+      </div>
+      <div class="col-6 col-md-3">
+        <div class="text-center p-3" style="background:rgba(255,255,255,.15);border-radius:12px;backdrop-filter:blur(8px);">
+          <div class="fw-800 fs-3">94.75%</div>
+          <div style="font-size:.82rem;opacity:.85;">AI Accuracy</div>
+        </div>
+      </div>
+      <div class="col-6 col-md-3">
+        <div class="text-center p-3" style="background:rgba(255,255,255,.15);border-radius:12px;backdrop-filter:blur(8px);">
+          <div class="fw-800 fs-3">{{ stats.predictions }}+</div>
+          <div style="font-size:.82rem;opacity:.85;">Predictions Made</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- WASTE CATEGORIES -->
+<section class="py-5" style="background:#fff;">
+  <div class="container">
+    <div class="text-center mb-4">
+      <h2 class="section-title">Waste Categories We Classify</h2>
+      <p class="section-sub">Our AI model recognises {{ stats.classes }} distinct waste categories</p>
+    </div>
+    <div class="row g-3">
+      {% set icons = ['🧴','📰','📦','🍶','🔩','🥬','💻','👕','🗑️','🚯'] %}
+      {% for cls in waste_classes %}
+      <div class="col-6 col-md-4 col-lg-2">
+        <div class="waste-class-card h-100">
+          <div class="wc-icon">{{ icons[loop.index0] }}</div>
+          <div class="wc-name">{{ cls }}</div>
+        </div>
+      </div>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+
+<!-- HOW IT WORKS -->
+<section class="py-5" style="background:var(--pink-50);">
+  <div class="container">
+    <div class="text-center mb-4">
+      <h2 class="section-title">How It Works</h2>
+      <p class="section-sub">Simple 4-step classification process</p>
+    </div>
+    <div class="row g-3">
+      {% set steps = [
+        ('Upload Image', 'Take or select a photo of the waste item', 'bi-cloud-upload'),
+        ('AI Processing', 'Our model preprocesses and extracts features', 'bi-cpu'),
+        ('Classification', 'Deep learning classifies the waste category', 'bi-diagram-3'),
+        ('Get Result', 'View the prediction with confidence score', 'bi-graph-up-arrow')
+      ] %}
+      {% for title, desc, icon in steps %}
+      <div class="col-sm-6 col-lg-3">
+        <div class="step-card h-100">
+          <div class="step-num">{{ loop.index }}</div>
+          <i class="bi {{ icon }} text-pink fs-3 mb-2 d-block"></i>
+          <h6 class="fw-700 text-pink-d">{{ title }}</h6>
+          <p class="text-muted mb-0" style="font-size:.85rem;">{{ desc }}</p>
+        </div>
+      </div>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+
+<!-- TECH OVERVIEW -->
+<section class="py-5" style="background:#fff;">
+  <div class="container">
+    <div class="row align-items-center">
+      <div class="col-lg-6 mb-4 mb-lg-0">
+        <h2 class="section-title">Proposed AI Architecture</h2>
+        <p class="text-muted mb-3">Recycle AI leverages transfer learning with state-of-the-art CNN models for superior accuracy over baseline approaches.</p>
+        <ul class="list-unstyled">
+          {% for item in [
+            ('bi-lightning-charge-fill', 'EfficientNet / MobileNetV3 Backbone'),
+            ('bi-layers-fill', 'Transfer Learning with ImageNet Weights'),
+            ('bi-arrows-angle-expand', 'Data Augmentation Pipeline'),
+            ('bi-bar-chart-line-fill', 'Real-time Accuracy & Loss Tracking'),
+            ('bi-shield-check-fill', 'Existing vs Proposed Comparison')
+          ] %}
+          <li class="d-flex align-items-center gap-2 mb-2">
+            <i class="bi {{ item[0] }} text-pink"></i>
+            <span style="font-size:.93rem;">{{ item[1] }}</span>
+          </li>
+          {% endfor %}
+        </ul>
+        <div class="mt-3 p-3 rounded-xl" style="background:var(--pink-50);border:1px solid var(--pink-100);">
+          <div class="row text-center">
+            <div class="col-4">
+              <div class="fw-800 text-pink" style="font-size:1.4rem;">86.2%</div>
+              <div style="font-size:.75rem;color:#9c7ba8;">Existing</div>
+            </div>
+            <div class="col-4">
+              <div class="fw-800 text-pink" style="font-size:1.4rem;">94.75%</div>
+              <div style="font-size:.75rem;color:#9c7ba8;">Proposed</div>
+            </div>
+            <div class="col-4">
+              <div class="fw-800" style="font-size:1.4rem;color:#28a745;">+8.55%</div>
+              <div style="font-size:.75rem;color:#9c7ba8;">Improvement</div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="col-lg-6">
+        <div class="card">
+          <div class="card-header"><i class="bi bi-diagram-3 me-2"></i>System Architecture Flow</div>
+          <div class="card-body">
+            {% set flow = ['Home', 'Register / Login', 'Role Authentication', 'Admin / User Dashboard',
+                           'Upload Waste Image', 'Preprocessing & Feature Extraction',
+                           'Existing Model Prediction', 'Proposed Model Prediction',
+                           'Comparison & Final Result'] %}
+            {% for step in flow %}
+            <div class="d-flex align-items-center gap-2 mb-1">
+              <span class="badge rounded-pill" style="background:var(--gradient);color:#fff;min-width:24px;">{{ loop.index }}</span>
+              <span style="font-size:.86rem;">{{ step }}</span>
+            </div>
+            {% endfor %}
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- CTA -->
+<section class="py-5" style="background:var(--gradient);">
+  <div class="container text-center text-white">
+    <h2 class="fw-800 fs-2 mb-2">Ready to Classify Waste Intelligently?</h2>
+    <p class="mb-4" style="opacity:.88;">Join Recycle AI and experience AI-powered waste classification today.</p>
+    {% if not current_user.is_authenticated %}
+    <a href="{{ url_for('register') }}" class="btn btn-light btn-lg fw-700 rounded-xl px-5">
+      <i class="bi bi-person-plus me-2"></i>Create Free Account
+    </a>
+    {% endif %}
+  </div>
+</section>
+
+<footer class="site-footer">
+  &copy; 2026 Recycle AI &nbsp;|&nbsp; AI-Powered Solid Waste Classification System
+</footer>
+
+{% endblock %}

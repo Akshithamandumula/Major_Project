@@ -1,0 +1,78 @@
+{% extends 'base.html' %}
+{% block title %}My Prediction History – Recycle AI{% endblock %}
+{% block content %}
+<div class="container py-4">
+  <div class="page-header d-flex justify-content-between align-items-center mb-4">
+    <div>
+      <h1><i class="bi bi-clock-history me-2 text-pink"></i>My Prediction History</h1>
+      <p>All waste classifications you have performed</p>
+    </div>
+    <a href="{{ url_for('user_dashboard') }}" class="btn-pink">
+      <i class="bi bi-plus-circle me-1"></i>New Classification
+    </a>
+  </div>
+
+  <div class="card">
+    <div class="card-header"><i class="bi bi-list-stars me-2"></i>Classification Records ({{ preds|length }})</div>
+    <div class="card-body p-0">
+      <div class="table-responsive">
+        <table class="table table-pink table-hover mb-0">
+          <thead>
+            <tr>
+              <th>#</th>
+              <th>Image</th>
+              <th>Existing Model</th>
+              <th>Proposed Model</th>
+              <th>Confidence</th>
+              <th>Final Category</th>
+              <th>Date & Time</th>
+              <th>Analysis Graphs</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for p in preds %}
+            <tr>
+              <td>{{ loop.index }}</td>
+              <td>
+                <img src="{{ url_for('static', filename='uploads/' + p.image_filename) }}" alt="Waste" style="width:50px;height:50px;object-fit:cover;border-radius:8px;border:1px solid var(--pink-200);">
+              </td>
+              <td>
+                <span class="badge" style="background:#e3f2fd;color:#1565c0;font-size:.82rem;">
+                  {{ p.existing_pred }} ({{ p.existing_conf }}%)
+                </span>
+              </td>
+              <td>
+                <span class="badge" style="background:var(--pink-50);color:var(--pink-700);border:1px solid var(--pink-200);font-size:.82rem;">
+                  {{ p.proposed_pred }} ({{ p.proposed_conf }}%)
+                </span>
+              </td>
+              <td><span class="fw-700 text-pink fs-6">{{ p.final_conf }}%</span></td>
+              <td>
+                <span class="result-badge" style="font-size:.82rem;">
+                  <i class="bi bi-check-circle me-1"></i>{{ p.final_result }}
+                </span>
+              </td>
+              <td style="font-size:.82rem;color:#9c7ba8;">{{ p.created_at.strftime('%Y-%m-%d %H:%M:%S') }}</td>
+              <td>
+                <a href="{{ url_for('user_result', pred_id=p.id) }}" class="btn btn-sm btn-pink py-1 px-3" style="font-size:.8rem;">
+                  <i class="bi bi-graph-up-arrow me-1"></i>View All Graphs
+                </a>
+              </td>
+            </tr>
+            {% else %}
+            <tr>
+              <td colspan="8" class="text-center py-5 text-muted">
+                <i class="bi bi-inbox fs-2"></i><br>No predictions yet.
+                <div class="mt-2">
+                  <a href="{{ url_for('user_dashboard') }}" class="btn-pink py-1 px-3" style="font-size:.85rem;">Upload Your First Image</a>
+                </div>
+              </td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

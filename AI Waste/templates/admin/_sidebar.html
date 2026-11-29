@@ -1,0 +1,56 @@
+<aside class="sidebar">
+  <div class="sidebar-header d-flex align-items-center gap-2">
+    <div class="sidebar-avatar">{{ current_user.username[0].upper() }}</div>
+    <div>
+      <div class="fw-700" style="font-size:.95rem;">{{ current_user.username }}</div>
+      <div class="role-badge"><i class="bi bi-shield-check me-1"></i>Administrator</div>
+    </div>
+  </div>
+
+  <div class="sidebar-section">
+    <div class="sidebar-section-title">Main</div>
+    <a href="{{ url_for('admin_dashboard') }}" class="sidebar-link {{ 'active' if request.endpoint == 'admin_dashboard' }}">
+      <i class="bi bi-speedometer2"></i>Dashboard
+    </a>
+    <a href="{{ url_for('admin_users') }}" class="sidebar-link {{ 'active' if request.endpoint == 'admin_users' }}">
+      <i class="bi bi-people"></i>User Management
+    </a>
+  </div>
+
+  <div class="sidebar-section">
+    <div class="sidebar-section-title">Dataset & Training</div>
+    <a href="{{ url_for('admin_dataset') }}" class="sidebar-link {{ 'active' if request.endpoint == 'admin_dataset' }}">
+      <i class="bi bi-database"></i>Dataset Upload
+    </a>
+    <a href="{{ url_for('admin_training') }}" class="sidebar-link {{ 'active' if request.endpoint == 'admin_training' }}">
+      <i class="bi bi-cpu"></i>Model Training
+    </a>
+    <a href="{{ url_for('admin_evaluation') }}" class="sidebar-link {{ 'active' if request.endpoint == 'admin_evaluation' }}">
+      <i class="bi bi-graph-up-arrow"></i>Evaluation & Graphs
+    </a>
+    <a href="{{ url_for('admin_comparison') }}" class="sidebar-link {{ 'active' if request.endpoint == 'admin_comparison' }}">
+      <i class="bi bi-arrows-angle-expand"></i>Model Comparison
+    </a>
+  </div>
+
+  <div class="sidebar-section">
+    <div class="sidebar-section-title">Reports</div>
+    <a href="{{ url_for('admin_reports') }}" class="sidebar-link {{ 'active' if request.endpoint == 'admin_reports' }}">
+      <i class="bi bi-file-earmark-bar-graph"></i>System Reports
+    </a>
+    <a href="{{ url_for('admin_predictions') }}" class="sidebar-link {{ 'active' if request.endpoint == 'admin_predictions' }}">
+      <i class="bi bi-clock-history"></i>Prediction History
+    </a>
+
+  </div>
+
+  <div class="sidebar-section">
+    <div class="sidebar-section-title">Account</div>
+    <a href="{{ url_for('home') }}" class="sidebar-link">
+      <i class="bi bi-house"></i>Home Page
+    </a>
+    <a href="{{ url_for('logout') }}" class="sidebar-link">
+      <i class="bi bi-box-arrow-right"></i>Logout
+    </a>
+  </div>
+</aside>

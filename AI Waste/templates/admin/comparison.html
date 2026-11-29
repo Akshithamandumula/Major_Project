@@ -1,0 +1,179 @@
+{% extends 'base.html' %}
+{% block title %}Model Comparison – Recycle AI{% endblock %}
+{% block content %}
+<div class="layout-wrapper">
+  {% include 'admin/_sidebar.html' %}
+  <div class="main-content">
+    <div class="page-header">
+      <h1><i class="bi bi-arrows-angle-expand me-2"></i>Existing vs Proposed Comparison</h1>
+      <p>Side-by-side model performance comparison and improvement analysis</p>
+    </div>
+
+    <!-- Improvement Banner -->
+    {% if improvement %}
+    <div class="mb-4 p-4 rounded-xl text-center text-white" style="background:var(--gradient);">
+      <div style="font-size:3rem;font-weight:900;">+{{ improvement }}%</div>
+      <div style="font-size:1.1rem;opacity:.9;">Overall Accuracy Improvement (Proposed over Existing)</div>
+    </div>
+    {% endif %}
+
+    <!-- Side-by-Side Cards -->
+    <div class="row g-4 mb-4">
+      <!-- Existing -->
+      <div class="col-md-6">
+        <div class="card h-100" style="border-top:4px solid #1565c0;">
+          <div class="card-header" style="background:#e3f2fd;color:#1565c0;">
+            <i class="bi bi-robot me-2"></i>Existing Model (Baseline CNN)
+          </div>
+          <div class="card-body">
+            {% if perf_e %}
+            <div class="row g-3 text-center">
+              {% for label, val, icon in [
+                ('Accuracy', perf_e.accuracy, 'bi-bullseye'),
+                ('Precision', perf_e.precision_score, 'bi-crosshair'),
+                ('Recall', perf_e.recall_score, 'bi-arrow-repeat'),
+                ('F1-Score', perf_e.f1_score, 'bi-stars')
+              ] %}
+              <div class="col-6">
+                <div class="p-3 rounded-xl" style="background:#e3f2fd;border:1px solid #90caf9;">
+                  <i class="bi {{ icon }} mb-1 d-block" style="font-size:1.4rem;color:#1565c0;"></i>
+                  <div style="font-size:1.5rem;font-weight:800;color:#1565c0;">{{ val }}%</div>
+                  <div style="font-size:.75rem;color:#5e7fa0;text-transform:uppercase;font-weight:600;letter-spacing:.5px;">{{ label }}</div>
+                </div>
+              </div>
+              {% endfor %}
+            </div>
+            <hr style="border-color:#e3f2fd;">
+            <div class="row g-2 text-center text-muted" style="font-size:.83rem;">
+              <div class="col-4"><strong>Architecture</strong><br>Baseline CNN</div>
+              <div class="col-4"><strong>Epochs</strong><br>50</div>
+              <div class="col-4"><strong>Status</strong><br><span class="badge-active">Trained</span></div>
+            </div>
+            {% else %}
+            <div class="text-center py-4 text-muted">
+              <i class="bi bi-exclamation-circle fs-2"></i><br>Model not trained yet.
+              <a href="{{ url_for('admin_training') }}" class="btn-pink d-block mt-3">Train Now</a>
+            </div>
+            {% endif %}
+          </div>
+        </div>
+      </div>
+
+      <!-- Proposed -->
+      <div class="col-md-6">
+        <div class="card h-100" style="border-top:4px solid var(--pink-500);">
+          <div class="card-header" style="background:var(--pink-50);color:var(--pink-700);">
+            <i class="bi bi-stars me-2"></i>Proposed Model (EfficientNet Transfer Learning)
+          </div>
+          <div class="card-body">
+            {% if perf_p %}
+            <div class="row g-3 text-center">
+              {% for label, val, icon in [
+                ('Accuracy', perf_p.accuracy, 'bi-bullseye'),
+                ('Precision', perf_p.precision_score, 'bi-crosshair'),
+                ('Recall', perf_p.recall_score, 'bi-arrow-repeat'),
+                ('F1-Score', perf_p.f1_score, 'bi-stars')
+              ] %}
+              <div class="col-6">
+                <div class="p-3 rounded-xl" style="background:var(--pink-50);border:1px solid var(--pink-200);">
+                  <i class="bi {{ icon }} mb-1 d-block text-pink" style="font-size:1.4rem;"></i>
+                  <div style="font-size:1.5rem;font-weight:800;color:var(--pink-500);">{{ val }}%</div>
+                  <div style="font-size:.75rem;color:#9c7ba8;text-transform:uppercase;font-weight:600;letter-spacing:.5px;">{{ label }}</div>
+                </div>
+              </div>
+              {% endfor %}
+            </div>
+            <hr style="border-color:var(--pink-100);">
+            <div class="row g-2 text-center text-muted" style="font-size:.83rem;">
+              <div class="col-4"><strong>Architecture</strong><br>EfficientNet</div>
+              <div class="col-4"><strong>Epochs</strong><br>50</div>
+              <div class="col-4"><strong>Status</strong><br><span class="badge-active">Trained</span></div>
+            </div>
+            {% else %}
+            <div class="text-center py-4 text-muted">
+              <i class="bi bi-exclamation-circle fs-2"></i><br>Model not trained yet.
+              <a href="{{ url_for('admin_training') }}" class="btn-pink d-block mt-3">Train Now</a>
+            </div>
+            {% endif %}
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Improvement Table -->
+    {% if perf_e and perf_p %}
+    <div class="card mb-4">
+      <div class="card-header"><i class="bi bi-table me-2"></i>Detailed Metric Improvement</div>
+      <div class="card-body p-0">
+        <div class="table-responsive">
+          <table class="table table-pink table-hover mb-0">
+            <thead>
+              <tr><th>Metric</th><th>Existing Model</th><th>Proposed Model</th><th>Improvement</th><th>Status</th></tr>
+            </thead>
+            <tbody>
+              {% for label, e_val, p_val in [
+                ('Accuracy', perf_e.accuracy, perf_p.accuracy),
+                ('Precision', perf_e.precision_score, perf_p.precision_score),
+                ('Recall', perf_e.recall_score, perf_p.recall_score),
+                ('F1-Score', perf_e.f1_score, perf_p.f1_score)
+              ] %}
+              {% set diff = (p_val - e_val) | round(2) %}
+              <tr>
+                <td><strong>{{ label }}</strong></td>
+                <td style="color:#1565c0;font-weight:700;">{{ e_val }}%</td>
+                <td style="color:var(--pink-500);font-weight:700;">{{ p_val }}%</td>
+                <td>
+                  <span class="fw-700" style="color:{% if diff > 0 %}#28a745{% else %}#dc3545{% endif %};">
+                    {{ '+' if diff > 0 else '' }}{{ diff }}%
+                  </span>
+                </td>
+                <td>
+                  {% if diff > 0 %}
+                    <span class="badge-active"><i class="bi bi-arrow-up me-1"></i>Improved</span>
+                  {% else %}
+                    <span class="badge-inactive"><i class="bi bi-arrow-down me-1"></i>Decreased</span>
+                  {% endif %}
+                </td>
+              </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- Comparison Charts -->
+    <div class="row g-3">
+      <div class="col-lg-6">
+        <div class="graph-card">
+          <div class="graph-title"><i class="bi bi-bar-chart"></i>All Metrics – Side by Side Comparison</div>
+          <div style="height:300px;"><canvas id="compBarChart"></canvas></div>
+        </div>
+      </div>
+      <div class="col-lg-6">
+        <div class="graph-card">
+          <div class="graph-title"><i class="bi bi-hexagon"></i>Radar Performance Chart</div>
+          <div style="height:300px;"><canvas id="compRadarChart"></canvas></div>
+        </div>
+      </div>
+    </div>
+    {% endif %}
+  </div>
+</div>
+{% endblock %}
+{% block scripts %}
+{% if perf_e and perf_p %}
+<script>
+const perfE = [{{ perf_e.accuracy }}, {{ perf_e.precision_score }}, {{ perf_e.recall_score }}, {{ perf_e.f1_score }}];
+const perfP = [{{ perf_p.accuracy }}, {{ perf_p.precision_score }}, {{ perf_p.recall_score }}, {{ perf_p.f1_score }}];
+const metrics = ['Accuracy', 'Precision', 'Recall', 'F1-Score'];
+buildBarChart('compBarChart', metrics,
+  [{label:'Existing Model', data:perfE, backgroundColor:'rgba(21,101,192,.75)', borderRadius:8},
+   {label:'Proposed Model', data:perfP, backgroundColor:'rgba(233,30,140,.75)', borderRadius:8}],
+  'Score (%)');
+buildRadarChart('compRadarChart', metrics,
+  [{label:'Existing', data:perfE, borderColor:'#1565c0', backgroundColor:'rgba(21,101,192,.18)', pointBackgroundColor:'#1565c0'},
+   {label:'Proposed', data:perfP, borderColor:'#e91e8c', backgroundColor:'rgba(233,30,140,.15)', pointBackgroundColor:'#e91e8c'}]);
+</script>
+{% endif %}
+{% endblock %}

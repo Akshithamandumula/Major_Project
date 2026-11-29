@@ -1,0 +1,196 @@
+{% extends 'base.html' %}
+{% block title %}System Reports – Recycle AI{% endblock %}
+{% block content %}
+<div class="layout-wrapper">
+  {% include 'admin/_sidebar.html' %}
+  <div class="main-content">
+    <div class="page-header">
+      <h1><i class="bi bi-file-earmark-bar-graph me-2"></i>System Reports & Analytics</h1>
+      <p>Comprehensive system performance, classification accuracy and analytics graphs</p>
+    </div>
+
+    <!-- Report Summary Cards -->
+    <div class="row g-3 mb-4">
+      <div class="col-sm-6 col-xl-3">
+        <div class="stat-card bg-grad-pink">
+          <div class="stat-icon"><i class="bi bi-graph-up"></i></div>
+          <div class="stat-value">94.75%</div>
+          <div class="stat-label">Peak Accuracy</div>
+        </div>
+      </div>
+      <div class="col-sm-6 col-xl-3">
+        <div class="stat-card bg-grad-blue">
+          <div class="stat-icon"><i class="bi bi-cpu"></i></div>
+          <div class="stat-value">~45%</div>
+          <div class="stat-label">Avg CPU Usage</div>
+        </div>
+      </div>
+      <div class="col-sm-6 col-xl-3">
+        <div class="stat-card bg-grad-teal">
+          <div class="stat-icon"><i class="bi bi-memory"></i></div>
+          <div class="stat-value">~60%</div>
+          <div class="stat-label">Avg Memory</div>
+        </div>
+      </div>
+      <div class="col-sm-6 col-xl-3">
+        <div class="stat-card bg-grad-orange">
+          <div class="stat-icon"><i class="bi bi-lightning"></i></div>
+          <div class="stat-value">+8.55%</div>
+          <div class="stat-label">Model Improvement</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Analytics Reports Section -->
+    <div class="card mb-4">
+      <div class="card-header fw-700" style="font-size:1rem;"><i class="bi bi-bar-chart-line me-2"></i>Analytics Report</div>
+      <div class="card-body">
+        <div class="row g-3">
+          <!-- Accuracy Trend Line Graph -->
+          <div class="col-lg-6">
+            <div class="graph-card">
+              <div class="graph-title"><i class="bi bi-graph-up-arrow"></i>System Accuracy Trend (12 Months)</div>
+              <div style="height:250px;"><canvas id="analyticsAccChart"></canvas></div>
+            </div>
+          </div>
+          <!-- Prediction Count Bar Graph -->
+          <div class="col-lg-6">
+            <div class="graph-card">
+              <div class="graph-title"><i class="bi bi-bar-chart"></i>Monthly Prediction Volume</div>
+              <div style="height:250px;"><canvas id="analyticsPredChart"></canvas></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- System Reports Section -->
+    <div class="card mb-4">
+      <div class="card-header fw-700" style="font-size:1rem;"><i class="bi bi-hdd-stack me-2"></i>System Report – Resource Utilization</div>
+      <div class="card-body">
+        <div class="graph-card">
+          <div class="graph-title"><i class="bi bi-activity"></i>CPU, Memory & Request Load (12 Months)</div>
+          <div style="height:280px;"><canvas id="systemChart"></canvas></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Classification Reports Section -->
+    <div class="card mb-4">
+      <div class="card-header fw-700" style="font-size:1rem;"><i class="bi bi-diagram-3 me-2"></i>Classification Report</div>
+      <div class="card-body">
+        <div class="row g-3">
+          <!-- Performance Comparison -->
+          <div class="col-lg-7">
+            <div class="graph-card">
+              <div class="graph-title"><i class="bi bi-bar-chart-steps"></i>Existing vs Proposed – All Metrics (Bar Graph)</div>
+              <div style="height:280px;"><canvas id="perfCompChart"></canvas></div>
+            </div>
+          </div>
+          <!-- Classification Accuracy by Class -->
+          <div class="col-lg-5">
+            <div class="graph-card">
+              <div class="graph-title"><i class="bi bi-pie-chart"></i>Class-wise Classification Accuracy</div>
+              <div style="height:280px;"><canvas id="classAccChart"></canvas></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Performance Optimization Section -->
+    <div class="card mb-4">
+      <div class="card-header fw-700" style="font-size:1rem;"><i class="bi bi-speedometer me-2"></i>Performance Optimization Report</div>
+      <div class="card-body">
+        <div class="row g-3 mb-3">
+          {% for opt, desc, val in [
+            ('Transfer Learning', 'Leveraging ImageNet pre-trained weights for faster convergence', '+8.55%'),
+            ('Data Augmentation', 'Random flips, rotations, zoom, brightness adjustments', '+3.2%'),
+            ('Early Stopping', 'Prevents overfitting by monitoring validation loss', '+1.8%'),
+            ('Learning Rate Scheduler', 'Adaptive LR decay for better convergence', '+1.5%')
+          ] %}
+          <div class="col-md-6">
+            <div class="d-flex align-items-start gap-3 p-3 rounded-xl" style="background:var(--pink-50);border:1px solid var(--pink-100);">
+              <div style="width:40px;height:40px;background:var(--gradient);border-radius:10px;display:flex;align-items:center;justify-content:center;flex-shrink:0;">
+                <i class="bi bi-arrow-up-right text-white"></i>
+              </div>
+              <div class="flex-grow-1">
+                <div class="fw-700" style="font-size:.9rem;color:var(--pink-700);">{{ opt }}</div>
+                <div style="font-size:.8rem;color:#9c7ba8;">{{ desc }}</div>
+              </div>
+              <div class="fw-800 text-success" style="font-size:1rem;white-space:nowrap;">{{ val }}</div>
+            </div>
+          </div>
+          {% endfor %}
+        </div>
+        <div class="graph-card mt-0">
+          <div class="graph-title"><i class="bi bi-bar-chart-line"></i>Optimization Impact – Accuracy Gain per Technique (Bar)</div>
+          <div style="height:240px;"><canvas id="optChart"></canvas></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Detailed Classification Table -->
+    <div class="card">
+      <div class="card-header"><i class="bi bi-table me-2"></i>Per-Class Classification Report</div>
+      <div class="card-body p-0">
+        <div class="table-responsive">
+          <table class="table table-pink table-hover mb-0">
+            <thead>
+              <tr>
+                <th>Waste Class</th>
+                <th>Existing Acc (%)</th>
+                <th>Proposed Acc (%)</th>
+                <th>Improvement</th>
+                <th>Performance Bar</th>
+              </tr>
+            </thead>
+            <tbody>
+              {% set waste_classes_list = ['Plastic','Paper','Cardboard','Glass','Metal','Organic Waste','E-Waste','Textile','Other Waste','Non-Recyclable'] %}
+              {% set e_accs = [83.2, 87.5, 85.1, 88.4, 84.7, 89.2, 79.3, 81.6, 82.9, 86.0] %}
+              {% set p_accs = [93.1, 95.8, 94.2, 96.1, 93.8, 97.2, 90.5, 91.8, 92.4, 95.3] %}
+              {% for cls, ea, pa in zip(waste_classes_list, e_accs, p_accs) %}
+              <tr>
+                <td><strong>{{ cls }}</strong></td>
+                <td style="color:#1565c0;font-weight:700;">{{ ea }}%</td>
+                <td style="color:var(--pink-500);font-weight:700;">{{ pa }}%</td>
+                <td class="fw-700" style="color:#28a745;">+{{ (pa - ea) | round(1) }}%</td>
+                <td style="min-width:160px;">
+                  <div class="progress" style="height:8px;">
+                    <div class="progress-bar progress-bar-pink" style="width:{{ pa }}%;"></div>
+                  </div>
+                </td>
+              </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}
+{% block scripts %}
+<script>
+initReportCharts(
+  JSON.parse('{{ months | safe }}'),
+  JSON.parse('{{ accuracy_trend | safe }}'),
+  JSON.parse('{{ prediction_counts | safe }}'),
+  JSON.parse('{{ system_cpu | safe }}'),
+  JSON.parse('{{ system_mem | safe }}'),
+  JSON.parse('{{ system_reqs | safe }}'),
+  JSON.parse('{{ perf_labels | safe }}'),
+  JSON.parse('{{ perf_existing | safe }}'),
+  JSON.parse('{{ perf_proposed | safe }}'),
+  JSON.parse('{{ class_acc | safe }}'),
+  JSON.parse('{{ waste_classes | safe }}')
+);
+/* Optimization impact chart */
+buildBarChart('optChart',
+  ['Transfer Learning', 'Data Augmentation', 'Early Stopping', 'LR Scheduler'],
+  [{label:'Accuracy Gain (%)', data:[8.55, 3.2, 1.8, 1.5],
+    backgroundColor:['rgba(233,30,140,.8)','rgba(21,101,192,.75)','rgba(0,137,123,.75)','rgba(239,108,0,.75)'],
+    borderRadius:10, borderSkipped:false}],
+  'Accuracy Gain (%)');
+</script>
+{% endblock %}

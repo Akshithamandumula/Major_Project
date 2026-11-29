@@ -1,0 +1,140 @@
+{% extends 'base.html' %}
+{% block title %}User Dashboard – Recycle AI{% endblock %}
+{% block content %}
+<div class="container py-4">
+  <div class="page-header mb-4">
+    <h1><i class="bi bi-cloud-upload me-2 text-pink"></i>AI Solid Waste Classification</h1>
+    <p>Upload a waste image to classify it using OpenAI Vision AI and Deep Learning</p>
+  </div>
+
+  <div class="row g-4">
+    <!-- Upload Section -->
+    <div class="col-lg-7">
+      <div class="card h-100 shadow-sm">
+        <div class="card-header bg-pink-light d-flex justify-content-between align-items-center">
+          <span class="fw-bold text-pink-d"><i class="bi bi-image me-2"></i>Upload Waste Image</span>
+          {% if has_gemini_key %}
+            <span class="badge bg-primary" style="font-size:.75rem;"><i class="bi bi-stars me-1"></i>Free Gemini AI Active</span>
+          {% elif has_api_key %}
+            <span class="badge bg-success" style="font-size:.75rem;"><i class="bi bi-robot me-1"></i>AI Vision API Active</span>
+          {% else %}
+            <span class="badge bg-pink text-white" style="font-size:.75rem;"><i class="bi bi-cpu me-1"></i>MobileNetV2 Deep Neural Network Active</span>
+          {% endif %}
+        </div>
+        <div class="card-body p-4">
+          <form id="uploadForm" method="POST" action="{{ url_for('user_upload') }}" enctype="multipart/form-data">
+            <input type="file" id="imageInput" name="image" class="d-none" accept="image/*">
+            
+            <div id="uploadZone" class="upload-zone mb-3">
+              <i class="bi bi-cloud-arrow-up upload-icon"></i>
+              <div class="upload-text">Click or Drag & Drop Waste Image Here</div>
+              <div class="upload-sub">Supports PNG, JPG, JPEG, WEBP, GIF (Max 32MB)</div>
+            </div>
+
+            <!-- Preview Wrap -->
+            <div id="previewWrap" class="text-center d-none mb-3">
+              <img id="imgPreview" class="img-preview mb-3" src="#" alt="Preview">
+              <div>
+                <button type="button" class="btn btn-sm btn-outline-secondary me-2" onclick="document.getElementById('imageInput').click()">
+                  <i class="bi bi-arrow-repeat me-1"></i>Change Image
+                </button>
+              </div>
+            </div>
+
+
+            <button type="submit" id="submitBtn" class="btn-pink w-100 py-3 fs-5">
+              <i class="bi bi-lightning-charge-fill me-2"></i>Classify Waste with AI
+            </button>
+          </form>
+        </div>
+      </div>
+    </div>
+
+    <!-- Instructions / Info Section -->
+    <div class="col-lg-5">
+      <div class="card mb-3">
+        <div class="card-header"><i class="bi bi-info-circle me-2"></i>Recognised Categories</div>
+        <div class="card-body">
+          <div class="d-flex flex-wrap gap-2">
+            {% set icons = ['🧴 Plastic','📰 Paper','📦 Cardboard','🍶 Glass','🔩 Metal','🥬 Organic','💻 E-Waste','👕 Textile','🗑️ Other','🚯 Non-Recyclable'] %}
+            {% for cat in icons %}
+              <span class="badge" style="background:var(--pink-50);color:var(--pink-700);border:1px solid var(--pink-200);padding:6px 12px;font-size:.82rem;font-weight:600;">{{ cat }}</span>
+            {% endfor %}
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-header"><i class="bi bi-gear-wide-connected me-2"></i>Processing Pipeline</div>
+        <div class="card-body">
+          {% set psteps = [
+            ('Validation & Integrity Check', 'bi-shield-check'),
+            ('Image Preprocessing & Resizing (224x224)', 'bi-crop'),
+            ('Data Augmentation Pipeline', 'bi-stars'),
+            ('OpenAI Vision / CNN Feature Extraction', 'bi-diagram-3'),
+            ('Existing Baseline Model Prediction', 'bi-robot'),
+            ('Proposed EfficientNet Transfer Model', 'bi-lightning-charge'),
+            ('Softmax Probability & Comparison', 'bi-calculator'),
+            ('Visual Graph Generation & Storage', 'bi-bar-chart-line')
+          ] %}
+          <div class="d-flex flex-column gap-2">
+            {% for name, icon in psteps %}
+            <div class="d-flex align-items-center gap-2" style="font-size:.85rem;">
+              <span class="badge rounded-pill bg-pink-light text-pink border border-pink" style="width:24px;height:24px;display:flex;align-items:center;justify-content:center;">{{ loop.index }}</span>
+              <i class="bi {{ icon }} text-pink"></i>
+              <span>{{ name }}</span>
+            </div>
+            {% endfor %}
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Recent Predictions Table -->
+  {% if recent %}
+  <div class="card mt-4">
+    <div class="card-header d-flex justify-content-between align-items-center">
+      <span><i class="bi bi-clock-history me-2"></i>Your Recent Classifications</span>
+      <a href="{{ url_for('user_history') }}" class="btn-pink-outline py-1 px-3" style="font-size:.8rem;">View Full History</a>
+    </div>
+    <div class="card-body p-0">
+      <div class="table-responsive">
+        <table class="table table-pink table-hover mb-0 align-middle">
+          <thead>
+            <tr>
+              <th>Image</th>
+              <th>Existing Prediction</th>
+              <th>Proposed Prediction</th>
+              <th>Confidence</th>
+              <th>Result</th>
+              <th>Date</th>
+              <th>Action</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for p in recent %}
+            <tr>
+              <td>
+                <img src="{{ url_for('static', filename='uploads/' + p.image_filename) }}" alt="Thumbnail" style="width:44px;height:44px;object-fit:cover;border-radius:8px;border:1px solid var(--pink-200);">
+              </td>
+              <td><span class="badge" style="background:#e3f2fd;color:#1565c0;">{{ p.existing_pred }} ({{ p.existing_conf }}%)</span></td>
+              <td><span class="badge" style="background:var(--pink-50);color:var(--pink-700);border:1px solid var(--pink-200);">{{ p.proposed_pred }} ({{ p.proposed_conf }}%)</span></td>
+              <td><span class="fw-700 text-pink">{{ p.final_conf }}%</span></td>
+              <td><span class="result-badge" style="font-size:.78rem;">{{ p.final_result }}</span></td>
+              <td style="font-size:.8rem;color:#9c7ba8;">{{ p.created_at.strftime('%Y-%m-%d %H:%M') }}</td>
+              <td>
+                <a href="{{ url_for('user_result', pred_id=p.id) }}" class="btn btn-sm btn-pink py-1 px-2" style="font-size:.78rem;">
+                  <i class="bi bi-eye me-1"></i>View Graphs
+                </a>
+              </td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+  {% endif %}
+</div>
+{% endblock %}

@@ -1,0 +1,94 @@
+{% extends 'base.html' %}
+{% block title %}Dataset Management – Recycle AI{% endblock %}
+{% block content %}
+<div class="layout-wrapper">
+  {% include 'admin/_sidebar.html' %}
+  <div class="main-content">
+    <div class="page-header">
+      <h1><i class="bi bi-database me-2"></i>Dataset Management</h1>
+      <p>Upload and validate the waste image dataset</p>
+    </div>
+    <div class="row g-4">
+      <!-- Upload Form -->
+      <div class="col-lg-4">
+        <div class="card">
+          <div class="card-header"><i class="bi bi-cloud-upload me-2"></i>Upload Dataset</div>
+          <div class="card-body">
+            <form method="POST" enctype="multipart/form-data">
+              <div class="mb-3">
+                <label class="form-label">Dataset File (ZIP/Image Archive)</label>
+                <input type="file" name="dataset" class="form-control" accept=".zip,.tar,.gz,.jpg,.png">
+              </div>
+              <button type="submit" class="btn-pink w-100"><i class="bi bi-upload me-2"></i>Upload & Validate</button>
+            </form>
+          </div>
+        </div>
+        {% if ds %}
+        <div class="card mt-3">
+          <div class="card-header"><i class="bi bi-info-circle me-2"></i>Dataset Info</div>
+          <div class="card-body">
+            <table class="table table-sm" style="font-size:.87rem;">
+              <tr><td class="text-muted">Name</td><td class="fw-600">{{ ds.name }}</td></tr>
+              <tr><td class="text-muted">Total Images</td><td class="fw-600">{{ '{:,}'.format(ds.total_images) }}</td></tr>
+              <tr><td class="text-muted">Classes</td><td class="fw-600">{{ ds.num_classes }}</td></tr>
+              <tr><td class="text-muted">Status</td><td><span class="badge-active">{{ 'Processed' if ds.is_processed else 'Pending' }}</span></td></tr>
+              <tr><td class="text-muted">Uploaded</td><td class="fw-600">{{ ds.upload_date.strftime('%Y-%m-%d') }}</td></tr>
+            </table>
+          </div>
+        </div>
+        {% endif %}
+      </div>
+      <!-- Class Distribution Chart -->
+      <div class="col-lg-8">
+        {% if distributions %}
+        <div class="graph-card">
+          <div class="graph-title"><i class="bi bi-bar-chart"></i>Class Distribution</div>
+          <div style="height:320px;"><canvas id="distChart"></canvas></div>
+        </div>
+        <div class="card mt-3">
+          <div class="card-header"><i class="bi bi-table me-2"></i>Class-wise Statistics</div>
+          <div class="card-body p-0">
+            <div class="table-responsive">
+              <table class="table table-pink table-hover mb-0">
+                <thead><tr><th>Waste Class</th><th>Images</th><th>Percentage</th><th>Distribution</th></tr></thead>
+                <tbody>
+                  {% for d in distributions %}
+                  <tr>
+                    <td>{{ d.class_name }}</td>
+                    <td><strong>{{ d.image_count }}</strong></td>
+                    <td>{{ ((d.image_count / ds.total_images) * 100) | round(1) }}%</td>
+                    <td style="width:200px;">
+                      <div class="progress" style="height:8px;">
+                        <div class="progress-bar progress-bar-pink" style="width:{{ ((d.image_count / ds.total_images) * 100) | round(0) }}%;"></div>
+                      </div>
+                    </td>
+                  </tr>
+                  {% endfor %}
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+        {% else %}
+        <div class="card text-center py-5">
+          <div style="font-size:4rem;">📂</div>
+          <h5 class="text-pink-d mt-2">No dataset uploaded yet</h5>
+          <p class="text-muted">Upload a dataset to see class distribution statistics.</p>
+        </div>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}
+{% block scripts %}
+{% if distributions %}
+<script>
+  buildBarChart('distChart',
+    JSON.parse('{{ class_names | safe }}'),
+    [{ label: 'Images', data: JSON.parse('{{ class_counts | safe }}'),
+       backgroundColor: JSON.parse('{{ class_names | safe }}').map((_,i)=>`hsl(${320+i*15},75%,58%)`), borderRadius: 8 }],
+    'Image Count');
+</script>
+{% endif %}
+{% endblock %}

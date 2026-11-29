@@ -1,0 +1,110 @@
+{% extends 'base.html' %}
+{% block title %}Prediction History – Admin – Recycle AI{% endblock %}
+{% block content %}
+<div class="layout-wrapper">
+  {% include 'admin/_sidebar.html' %}
+  <div class="main-content">
+    <div class="page-header d-flex justify-content-between align-items-center mb-4">
+      <div>
+        <h1><i class="bi bi-clock-history me-2 text-pink"></i>Prediction History</h1>
+        <p>All waste classification predictions submitted by users across the system</p>
+      </div>
+      {% if preds %}
+      <form method="POST" action="{{ url_for('clear_all_predictions') }}" onsubmit="return confirm('Are you sure you want to clear ALL prediction history? This action cannot be undone.');">
+        <button type="submit" class="btn btn-sm btn-outline-danger">
+          <i class="bi bi-trash3 me-1"></i>Clear All History
+        </button>
+      </form>
+      {% endif %}
+    </div>
+
+    <div class="card shadow-sm">
+      <div class="card-header d-flex justify-content-between align-items-center bg-pink-light">
+        <span class="fw-bold text-pink-d"><i class="bi bi-list-check me-2"></i>All User Predictions ({{ preds|length }})</span>
+      </div>
+      <div class="card-body p-0">
+        <div class="table-responsive">
+          <table class="table table-pink table-hover mb-0 align-middle">
+            <thead>
+              <tr>
+                <th>#</th>
+                <th>User</th>
+                <th>Image</th>
+                <th>Existing Prediction</th>
+                <th>Proposed Prediction</th>
+                <th>Confidence</th>
+                <th>Final Result</th>
+                <th>Engine</th>
+                <th>Date & Time</th>
+                <th class="text-center">Action</th>
+              </tr>
+            </thead>
+            <tbody>
+              {% for p in preds %}
+              <tr>
+                <td><strong>{{ p.id }}</strong></td>
+                <td>
+                  <div class="d-flex align-items-center gap-2">
+                    <div style="width:28px;height:28px;border-radius:50%;background:var(--gradient);color:#fff;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:.78rem;">
+                      {{ p.user.username[0].upper() }}
+                    </div>
+                    <strong>{{ p.user.username }}</strong>
+                  </div>
+                </td>
+                <td>
+                  <img src="{{ url_for('static', filename='uploads/' + p.image_filename) }}" alt="Waste" style="width:48px;height:48px;object-fit:cover;border-radius:8px;border:1px solid var(--pink-200);">
+                </td>
+                <td>
+                  <span class="badge" style="background:#e3f2fd;color:#1565c0;font-size:.82rem;">
+                    {{ p.existing_pred }} ({{ p.existing_conf }}%)
+                  </span>
+                </td>
+                <td>
+                  <span class="badge" style="background:var(--pink-50);color:var(--pink-700);border:1px solid var(--pink-200);font-size:.82rem;">
+                    {{ p.proposed_pred }} ({{ p.proposed_conf }}%)
+                  </span>
+                </td>
+                <td>
+                  <span class="fw-700 text-pink">{{ p.final_conf }}%</span>
+                </td>
+                <td>
+                  <span class="result-badge" style="font-size:.8rem;">
+                    <i class="bi bi-check-circle me-1"></i>{{ p.final_result }}
+                  </span>
+                </td>
+                <td>
+                  <span class="badge rounded-pill bg-light text-muted border" style="font-size:.72rem;">
+                    {{ p.engine_used or 'CV Ensemble' }}
+                  </span>
+                </td>
+                <td style="font-size:.82rem;color:#9c7ba8;">
+                  {{ p.created_at.strftime('%Y-%m-%d %H:%M') }}
+                </td>
+                <td class="text-center">
+                  <div class="d-inline-flex gap-1">
+                    <a href="{{ url_for('user_result', pred_id=p.id) }}" class="btn btn-sm btn-outline-primary py-1 px-2" title="View Result & Graphs">
+                      <i class="bi bi-eye"></i>
+                    </a>
+                    <form method="POST" action="{{ url_for('delete_prediction', pred_id=p.id) }}" style="display:inline;" onsubmit="return confirm('Delete prediction #{{ p.id }}?');">
+                      <button type="submit" class="btn btn-sm btn-outline-danger py-1 px-2" title="Delete Record">
+                        <i class="bi bi-trash3-fill"></i>
+                      </button>
+                    </form>
+                  </div>
+                </td>
+              </tr>
+              {% else %}
+              <tr>
+                <td colspan="10" class="text-center py-5 text-muted">
+                  <i class="bi bi-inbox fs-2"></i><br>No predictions recorded yet.
+                </td>
+              </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

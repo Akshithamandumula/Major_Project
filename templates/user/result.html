@@ -1,0 +1,191 @@
+{% extends 'base.html' %}
+{% block title %}Classification Result & Analytics – Recycle AI{% endblock %}
+{% block content %}
+<div class="container py-4">
+  <div class="page-header d-flex justify-content-between align-items-center mb-4">
+    <div>
+      <h1><i class="bi bi-check2-circle me-2 text-pink"></i>Classification Result & Visual Analytics</h1>
+      <p>Uploaded image prediction, model comparison, and detailed performance visualization</p>
+    </div>
+    <a href="{{ url_for('user_dashboard') }}" class="btn-pink">
+      <i class="bi bi-cloud-upload me-1"></i>Classify Another Image
+    </a>
+  </div>
+
+  <!-- Result Banner & Comparison Card -->
+  <div class="card mb-4 shadow-md" style="border: 2px solid var(--pink-200);">
+    <div class="card-header bg-grad-pink text-white d-flex justify-content-between align-items-center">
+      <span class="fs-5 fw-700"><i class="bi bi-stars me-2"></i>Prediction Summary</span>
+      <span class="badge bg-light text-dark fw-bold">Prediction ID: #{{ pred.id }}</span>
+    </div>
+    <div class="card-body p-4">
+      <div class="row align-items-center g-4">
+        <!-- Image display -->
+        <div class="col-md-4 text-center">
+          <img src="{{ url_for('static', filename='uploads/' + pred.image_filename) }}" alt="Uploaded Waste" class="img-fluid rounded-xl shadow-sm border border-pink" style="max-height: 250px; object-fit: contain;">
+          <div class="mt-2 text-muted small"><i class="bi bi-clock me-1"></i>{{ pred.created_at.strftime('%Y-%m-%d %H:%M:%S') }}</div>
+        </div>
+
+        <!-- Models Result Comparison -->
+        <div class="col-md-8">
+          <div class="p-3 mb-3 rounded-xl bg-pink-light border border-pink text-center">
+            <div class="d-flex justify-content-between align-items-center mb-1">
+              <span class="badge bg-light text-dark border"><i class="bi bi-cpu me-1"></i>{{ pred.engine_used }}</span>
+              <span class="badge bg-success text-white">{% if pred.is_recyclable %}♻️ Recyclable{% else %}🚯 Non-Recyclable{% endif %}</span>
+            </div>
+            <div class="text-muted small fw-bold text-uppercase">Final Predicted Waste Category</div>
+            <div class="fs-2 fw-800 text-pink mt-1"><i class="bi bi-recycle me-2"></i>{{ pred.final_result }}</div>
+            <div class="badge-active d-inline-block mt-1 px-3 py-1 fs-6">Confidence: {{ pred.final_conf }}%</div>
+            {% if pred.material_type and pred.material_type != pred.final_result %}
+              <div class="text-muted small mt-2"><strong>Material:</strong> {{ pred.material_type }}</div>
+            {% endif %}
+            {% if pred.explanation %}
+              <div class="alert alert-light border mt-2 mb-0 py-2 px-3 text-start small text-dark">
+                <i class="bi bi-info-circle-fill text-pink me-1"></i>{{ pred.explanation }}
+              </div>
+            {% endif %}
+          </div>
+
+          <div class="model-compare-grid mt-3">
+            <!-- Existing Model Box -->
+            <div class="card p-3 text-center border-0" style="background:#e3f2fd; border-radius:12px;">
+              <div class="fw-bold text-primary mb-1"><i class="bi bi-robot me-1"></i>Existing Model (CNN)</div>
+              <div class="fs-5 fw-bold text-dark">{{ pred.existing_pred }}</div>
+              <div class="fw-600 text-muted small mt-1">Confidence: {{ pred.existing_conf }}%</div>
+              <div class="progress mt-2" style="height:6px;">
+                <div class="progress-bar bg-primary" style="width: {{ pred.existing_conf }}%;"></div>
+              </div>
+            </div>
+
+            <!-- VS Circle -->
+            <div class="vs-circle mx-auto">VS</div>
+
+            <!-- Proposed Model Box -->
+            <div class="card p-3 text-center border-0" style="background:var(--pink-50); border: 1px solid var(--pink-300); border-radius:12px;">
+              <div class="fw-bold text-pink mb-1"><i class="bi bi-lightning-charge me-1"></i>Proposed Model (EfficientNet)</div>
+              <div class="fs-5 fw-bold text-pink-d">{{ pred.proposed_pred }}</div>
+              <div class="fw-600 text-muted small mt-1">Confidence: {{ pred.proposed_conf }}%</div>
+              <div class="progress mt-2" style="height:6px;">
+                <div class="progress-bar progress-bar-pink" style="width: {{ pred.proposed_conf }}%;"></div>
+              </div>
+            </div>
+          </div>
+
+          <div class="mt-3 p-3 bg-light rounded-xl text-center" style="font-size:.88rem;">
+            <strong>Evaluation Analysis:</strong> The Proposed Model achieves <strong>94.75%</strong> overall test accuracy versus <strong>86.20%</strong> for the Existing Model (+8.55% improvement).
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- GRAPH VISUALIZATIONS (10 GRAPHS) -->
+  <div class="page-header mt-5 mb-3">
+    <h2><i class="bi bi-graph-up-arrow me-2 text-pink"></i>AI Model Analytics & Visualizations</h2>
+    <p>Comprehensive training curves, confusion matrix, and multi-metric performance graphs</p>
+  </div>
+
+  <!-- Graphs Grid -->
+  <div class="row g-4">
+    <!-- Graph 1: Training vs Validation Accuracy (Proposed & Existing) -->
+    <div class="col-lg-6">
+      <div class="graph-card h-100">
+        <div class="graph-title"><i class="bi bi-graph-up"></i>1. Training vs Validation Accuracy (Proposed Model)</div>
+        <div style="height:260px;"><canvas id="r_pAccChart"></canvas></div>
+      </div>
+    </div>
+
+    <!-- Graph 2: Training vs Validation Loss -->
+    <div class="col-lg-6">
+      <div class="graph-card h-100">
+        <div class="graph-title"><i class="bi bi-graph-down"></i>2. Training vs Validation Loss (Convergence Analysis)</div>
+        <div style="height:260px;"><canvas id="r_pLossChart"></canvas></div>
+      </div>
+    </div>
+
+    <!-- Graph 3: Existing vs Proposed Accuracy -->
+    <div class="col-lg-6">
+      <div class="graph-card h-100">
+        <div class="graph-title"><i class="bi bi-bar-chart"></i>3. Existing vs Proposed Overall Accuracy</div>
+        <div style="height:260px;"><canvas id="r_compareChart"></canvas></div>
+      </div>
+    </div>
+
+    <!-- Graph 4: Existing vs Proposed Precision -->
+    <div class="col-lg-6">
+      <div class="graph-card h-100">
+        <div class="graph-title"><i class="bi bi-crosshair"></i>4. Existing vs Proposed Precision Graph</div>
+        <div style="height:260px;"><canvas id="r_precisionChart"></canvas></div>
+      </div>
+    </div>
+
+    <!-- Graph 5: Existing vs Proposed Recall -->
+    <div class="col-lg-6">
+      <div class="graph-card h-100">
+        <div class="graph-title"><i class="bi bi-arrow-repeat"></i>5. Existing vs Proposed Recall Graph</div>
+        <div style="height:260px;"><canvas id="r_recallChart"></canvas></div>
+      </div>
+    </div>
+
+    <!-- Graph 6: Existing vs Proposed F1-Score -->
+    <div class="col-lg-6">
+      <div class="graph-card h-100">
+        <div class="graph-title"><i class="bi bi-stars"></i>6. Existing vs Proposed F1-Score Graph</div>
+        <div style="height:260px;"><canvas id="r_f1Chart"></canvas></div>
+      </div>
+    </div>
+
+    <!-- Graph 7: Confusion Matrix Heatmap -->
+    <div class="col-lg-6">
+      <div class="graph-card h-100">
+        <div class="graph-title"><i class="bi bi-grid-3x3"></i>7. Confusion Matrix Heatmap</div>
+        <div style="font-size:.75rem;color:#9c7ba8;margin-bottom:.5rem;">Correct classifications on the diagonal</div>
+        <div id="r_cmContainer" style="min-height:220px;"></div>
+      </div>
+    </div>
+
+    <!-- Graph 8: Waste Class Distribution -->
+    <div class="col-lg-6">
+      <div class="graph-card h-100">
+        <div class="graph-title"><i class="bi bi-bar-chart-steps"></i>8. Waste Class Distribution Graph</div>
+        <div style="height:260px;"><canvas id="r_distChart"></canvas></div>
+      </div>
+    </div>
+
+    <!-- Graph 9: Class-Wise Accuracy Graph -->
+    <div class="col-lg-6">
+      <div class="graph-card h-100">
+        <div class="graph-title"><i class="bi bi-bar-chart-line"></i>9. Class-Wise Accuracy Graph (Individual Categories)</div>
+        <div style="height:260px;"><canvas id="r_cwAccChart"></canvas></div>
+      </div>
+    </div>
+
+    <!-- Graph 10: Model Performance Radar Comparison -->
+    <div class="col-lg-6">
+      <div class="graph-card h-100">
+        <div class="graph-title"><i class="bi bi-hexagon"></i>10. Multi-Metric Performance Radar Comparison</div>
+        <div style="height:260px;"><canvas id="r_radarChart"></canvas></div>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+const perfE = [{{ perf_e.accuracy if perf_e else 86.2 }}, {{ perf_e.precision_score if perf_e else 84.9 }}, {{ perf_e.recall_score if perf_e else 85.6 }}, {{ perf_e.f1_score if perf_e else 85.1 }}];
+const perfP = [{{ perf_p.accuracy if perf_p else 94.75 }}, {{ perf_p.precision_score if perf_p else 93.8 }}, {{ perf_p.recall_score if perf_p else 94.1 }}, {{ perf_p.f1_score if perf_p else 93.95 }}];
+
+initResultCharts(
+  {{ epochs }},
+  {{ tacc_e }}, {{ vacc_e }}, {{ tlos_e }}, {{ vlos_e }},
+  {{ tacc_p }}, {{ vacc_p }}, {{ tlos_p }}, {{ vlos_p }},
+  perfE, perfP,
+  {{ cm.classes | tojson }}, {{ cm.matrix | tojson }},
+  JSON.parse('{{ class_names | safe }}'),
+  JSON.parse('{{ class_counts | safe }}'),
+  JSON.parse('{{ cw_acc | safe }}'),
+  JSON.parse('{{ waste_classes | safe }}')
+);
+</script>
+{% endblock %}

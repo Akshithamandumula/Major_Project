@@ -1,0 +1,263 @@
+{% extends 'base.html' %}
+{% block title %}AI & System Settings – Admin – Recycle AI{% endblock %}
+{% block content %}
+<div class="layout-wrapper">
+  {% include 'admin/_sidebar.html' %}
+  <div class="main-content">
+    <div class="page-header">
+      <h1><i class="bi bi-gear-fill me-2 text-pink"></i>AI & System Settings</h1>
+      <p>Configure Free Google Gemini Vision, OpenRouter/Groq/OpenAI Vision, or Embedded MobileNetV2 Deep Learning</p>
+    </div>
+
+    <div class="row g-4">
+      <div class="col-lg-8">
+        <form method="POST">
+          <!-- Card 1: FREE Google Gemini AI Vision (Recommended 100% Free Tier) -->
+          <div class="card shadow-sm mb-4 border-2" style="border-color: #4285F4 !important;">
+            <div class="card-header text-white d-flex justify-content-between align-items-center" style="background: linear-gradient(135deg, #4285F4, #34A853);">
+              <span class="fw-bold"><i class="bi bi-stars me-2"></i>Option 1: Google Gemini Flash (100% FREE AI Vision)</span>
+              <span class="badge bg-light text-dark fw-bold">FREE TIER (No Credit Card)</span>
+            </div>
+            <div class="card-body p-4">
+              <div class="alert alert-success d-flex align-items-center py-2 px-3 mb-3" style="font-size: .85rem;">
+                <i class="bi bi-gift-fill fs-5 me-2 text-success"></i>
+                <div>
+                  <strong>Free High-Accuracy Multimodal AI:</strong> Get your free API key at 
+                  <a href="https://aistudio.google.com/app/apikey" target="_blank" class="fw-bold text-decoration-underline text-success">Google AI Studio (aistudio.google.com)</a> in 10 seconds.
+                </div>
+              </div>
+
+              <div class="mb-3">
+                <label class="form-label fw-bold">Google Gemini API Key</label>
+                <div class="input-group">
+                  <span class="input-group-text"><i class="bi bi-key-fill text-primary"></i></span>
+                  <input type="password" id="geminiKeyInput" name="gemini_api_key" class="form-control" placeholder="AIzaSy..." value="{{ gemini_key or '' }}">
+                  <button class="btn btn-outline-secondary" type="button" onclick="toggleVisibility('geminiKeyInput', 'geminiEye')">
+                    <i id="geminiEye" class="bi bi-eye"></i>
+                  </button>
+                </div>
+                <div class="form-text text-muted">
+                  Supports <code>gemini-2.0-flash</code> and <code>gemini-1.5-flash</code> with zero billing setup.
+                </div>
+              </div>
+
+              <div id="testGeminiResult" class="d-none alert mb-3 py-2" role="alert"></div>
+
+              <button type="button" id="testGeminiBtn" class="btn btn-outline-success px-3 py-2" onclick="testGeminiConnection()">
+                <i class="bi bi-broadcast me-1"></i>Test Gemini Connection (Free)
+              </button>
+            </div>
+          </div>
+
+          <!-- Card 2: OpenAI / OpenRouter / Groq Vision API Configuration -->
+          <div class="card shadow-sm mb-4">
+            <div class="card-header bg-grad-pink text-white d-flex justify-content-between align-items-center">
+              <span class="fw-bold"><i class="bi bi-robot me-2"></i>Option 2: OpenAI / OpenRouter / Groq Vision API</span>
+              <span class="badge bg-light text-dark fw-bold">Paid or Free Key</span>
+            </div>
+            <div class="card-body p-4">
+              <div class="mb-3">
+                <label class="form-label fw-bold">API Key (OpenAI / OpenRouter / Groq / GitHub)</label>
+                <div class="input-group">
+                  <span class="input-group-text"><i class="bi bi-key-fill text-pink"></i></span>
+                  <input type="password" id="apiKeyInput" name="openai_api_key" class="form-control" placeholder="sk-..." value="{{ current_key or '' }}">
+                  <button class="btn btn-outline-secondary" type="button" onclick="toggleVisibility('apiKeyInput', 'eyeIcon')">
+                    <i id="eyeIcon" class="bi bi-eye"></i>
+                  </button>
+                </div>
+              </div>
+
+              <div class="mb-3">
+                <label class="form-label fw-bold">API Base URL (Optional - default is OpenAI)</label>
+                <input type="text" id="baseUrlInput" name="openai_base_url" class="form-control" placeholder="https://api.openai.com/v1" value="{{ current_base_url or 'https://api.openai.com/v1' }}">
+                <div class="form-text text-muted">
+                  Examples: <code>https://openrouter.ai/api/v1</code> (OpenRouter Free), <code>https://api.groq.com/openai/v1</code> (Groq Free), or <code>https://api.openai.com/v1</code> (OpenAI).
+                </div>
+              </div>
+
+              <div class="mb-3">
+                <label class="form-label fw-bold">Model Name</label>
+                <input type="text" id="modelInput" name="openai_model" class="form-control" placeholder="gpt-4o-mini" value="{{ current_model or 'gpt-4o-mini' }}">
+                <div class="form-text text-muted">
+                  OpenAI: <code>gpt-4o-mini</code>, <code>gpt-4o</code> | OpenRouter Free: <code>google/gemini-2.0-flash-lite-preview-02-05:free</code>, <code>meta-llama/llama-3.2-11b-vision-instruct:free</code> | Groq Free: <code>llama-3.2-11b-vision-preview</code>
+                </div>
+              </div>
+
+              <div id="testResult" class="d-none alert mb-3 py-2" role="alert"></div>
+
+              <button type="button" id="testBtn" class="btn btn-outline-primary px-3 py-2" onclick="testConnection()">
+                <i class="bi bi-broadcast me-1"></i>Test OpenAI / OpenRouter Connection
+              </button>
+            </div>
+          </div>
+
+          <div class="d-flex gap-2 mb-4">
+            <button type="submit" class="btn-pink px-4 py-2 fs-6">
+              <i class="bi bi-check-circle me-1"></i>Save All Settings
+            </button>
+          </div>
+        </form>
+
+        <!-- Classification Engine Status -->
+        <div class="card mt-2">
+          <div class="card-header"><i class="bi bi-info-circle me-2"></i>Active Classification Engine Status</div>
+          <div class="card-body">
+            {% if gemini_key %}
+            <div class="d-flex align-items-center gap-3 p-3 rounded-xl bg-light border border-primary mb-2">
+              <div style="font-size:2rem;">✨</div>
+              <div>
+                <div class="fw-bold text-primary"><i class="bi bi-check-circle-fill me-1"></i>Primary Engine: Google Gemini Flash (100% FREE AI Vision)</div>
+                <div class="text-muted small">Real-time state-of-the-art vision classification with zero hosting cost.</div>
+              </div>
+            </div>
+            {% endif %}
+
+            {% if current_key %}
+            <div class="d-flex align-items-center gap-3 p-3 rounded-xl bg-light border border-success mb-2">
+              <div style="font-size:2rem;">🤖</div>
+              <div>
+                <div class="fw-bold text-success"><i class="bi bi-check-circle-fill me-1"></i>{% if gemini_key %}Secondary Engine{% else %}Primary Engine{% endif %}: OpenAI / OpenRouter Vision ({{ current_model }})</div>
+                <div class="text-muted small">Connected to {{ current_base_url or 'https://api.openai.com/v1' }}.</div>
+              </div>
+            </div>
+            {% endif %}
+
+            <div class="d-flex align-items-center gap-3 p-3 rounded-xl bg-pink-light border border-pink">
+              <div style="font-size:2rem;">🧠</div>
+              <div>
+                <div class="fw-bold text-pink"><i class="bi bi-cpu-fill me-1"></i>Embedded Offline Engine: MobileNetV2 Deep Neural Network (Ready)</div>
+                <div class="text-muted small">100% Free local AI vision running via OpenCV DNN. Accurately classifies solid waste objects without any external API calls.</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="col-lg-4">
+        <div class="card mb-4">
+          <div class="card-header"><i class="bi bi-award-fill me-2 text-pink"></i>AI Engine Hierarchy</div>
+          <div class="card-body">
+            <div class="d-flex flex-column gap-3">
+              <div class="p-2 rounded bg-light border">
+                <div class="fw-bold text-success small">1. Google Gemini Flash (FREE)</div>
+                <div class="text-muted" style="font-size:.78rem;">Evaluated first if Gemini API Key is configured. 100% free with 15 requests/min.</div>
+              </div>
+              <div class="p-2 rounded bg-light border">
+                <div class="fw-bold text-dark small">2. OpenAI / OpenRouter / Groq</div>
+                <div class="text-muted" style="font-size:.78rem;">Uses GPT-4o-mini or free OpenRouter/Groq models when configured.</div>
+              </div>
+              <div class="p-2 rounded bg-light border">
+                <div class="fw-bold text-pink small">3. MobileNetV2 Deep Neural Network</div>
+                <div class="text-muted" style="font-size:.78rem;">Runs 100% locally with zero internet dependency using OpenCV DNN.</div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-header"><i class="bi bi-question-circle me-2"></i>How to Get a Free Key</div>
+          <div class="card-body">
+            <ol class="small text-muted ps-3 mb-0 d-flex flex-column gap-2">
+              <li>Visit <a href="https://aistudio.google.com/app/apikey" target="_blank" class="fw-bold text-pink">Google AI Studio</a>.</li>
+              <li>Sign in with any standard Google account.</li>
+              <li>Click <strong>"Create API key"</strong>.</li>
+              <li>Copy and paste the key into the Google Gemini field on this page.</li>
+              <li>Click <strong>Save All Settings</strong>.</li>
+            </ol>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+function toggleVisibility(inputId, iconId) {
+  const inp = document.getElementById(inputId);
+  const icon = document.getElementById(iconId);
+  if (inp.type === 'password') {
+    inp.type = 'text';
+    icon.className = 'bi bi-eye-slash';
+  } else {
+    inp.type = 'password';
+    icon.className = 'bi bi-eye';
+  }
+}
+
+function testConnection() {
+  const key = document.getElementById('apiKeyInput').value.trim();
+  const model = document.getElementById('modelInput').value.trim();
+  const baseUrl = document.getElementById('baseUrlInput').value.trim();
+  const btn = document.getElementById('testBtn');
+  const alertBox = document.getElementById('testResult');
+
+  btn.disabled = true;
+  btn.innerHTML = '<span class="spinner-border spinner-border-sm me-1"></span>Testing...';
+  alertBox.className = 'alert alert-info py-2 mb-3';
+  alertBox.textContent = 'Testing connection with AI Provider...';
+  alertBox.classList.remove('d-none');
+
+  fetch('{{ url_for("admin_test_openai") }}', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ api_key: key, model: model, base_url: baseUrl })
+  })
+  .then(r => r.json())
+  .then(data => {
+    btn.disabled = false;
+    btn.innerHTML = '<i class="bi bi-broadcast me-1"></i>Test OpenAI / OpenRouter Connection';
+    if (data.success) {
+      alertBox.className = 'alert alert-success py-2 mb-3';
+      alertBox.innerHTML = '<i class="bi bi-check-circle-fill me-1"></i>' + data.message;
+    } else {
+      alertBox.className = 'alert alert-danger py-2 mb-3';
+      alertBox.innerHTML = '<i class="bi bi-exclamation-triangle-fill me-1"></i>' + data.message;
+    }
+  })
+  .catch(err => {
+    btn.disabled = false;
+    btn.innerHTML = '<i class="bi bi-broadcast me-1"></i>Test OpenAI / OpenRouter Connection';
+    alertBox.className = 'alert alert-danger py-2 mb-3';
+    alertBox.textContent = 'Network error while testing connection: ' + err;
+  });
+}
+
+function testGeminiConnection() {
+  const key = document.getElementById('geminiKeyInput').value.trim();
+  const btn = document.getElementById('testGeminiBtn');
+  const alertBox = document.getElementById('testGeminiResult');
+
+  btn.disabled = true;
+  btn.innerHTML = '<span class="spinner-border spinner-border-sm me-1"></span>Testing Gemini...';
+  alertBox.className = 'alert alert-info py-2 mb-3';
+  alertBox.textContent = 'Testing connection with Google Gemini Free API...';
+  alertBox.classList.remove('d-none');
+
+  fetch('{{ url_for("admin_test_gemini") }}', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ gemini_key: key })
+  })
+  .then(r => r.json())
+  .then(data => {
+    btn.disabled = false;
+    btn.innerHTML = '<i class="bi bi-broadcast me-1"></i>Test Gemini Connection (Free)';
+    if (data.success) {
+      alertBox.className = 'alert alert-success py-2 mb-3';
+      alertBox.innerHTML = '<i class="bi bi-check-circle-fill me-1"></i>' + data.message;
+    } else {
+      alertBox.className = 'alert alert-danger py-2 mb-3';
+      alertBox.innerHTML = '<i class="bi bi-exclamation-triangle-fill me-1"></i>' + data.message;
+    }
+  })
+  .catch(err => {
+    btn.disabled = false;
+    btn.innerHTML = '<i class="bi bi-broadcast me-1"></i>Test Gemini Connection (Free)';
+    alertBox.className = 'alert alert-danger py-2 mb-3';
+    alertBox.textContent = 'Network error while testing Gemini: ' + err;
+  });
+}
+</script>
+{% endblock %}

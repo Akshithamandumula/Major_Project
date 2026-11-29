@@ -1,0 +1,30 @@
+{% extends 'base.html' %}
+{% block title %}Login – Recycle AI{% endblock %}
+{% block content %}
+<div class="auth-wrapper">
+  <div class="auth-card fade-in-up">
+    <div class="auth-logo"><i class="bi bi-recycle"></i> RecycleAI</div>
+    <div class="auth-sub">Sign in to your account</div>
+    <form method="POST">
+      <div class="mb-3">
+        <label class="form-label"><i class="bi bi-person me-1"></i>Username</label>
+        <input type="text" name="username" class="form-control" placeholder="Enter your username" required autofocus>
+      </div>
+      <div class="mb-4">
+        <label class="form-label"><i class="bi bi-lock me-1"></i>Password</label>
+        <input type="password" name="password" class="form-control" placeholder="Enter your password" required>
+      </div>
+      <button type="submit" class="btn-pink w-100 py-2 mb-3">
+        <i class="bi bi-box-arrow-in-right me-2"></i>Sign In
+      </button>
+    </form>
+    <div class="text-center mt-2" style="font-size:.88rem;color:#9c7ba8;">
+      Don't have an account? <a href="{{ url_for('register') }}" class="fw-600">Register here</a>
+    </div>
+    <hr style="border-color:var(--pink-100);">
+    <div class="text-center" style="font-size:.78rem;color:#bfa8c8;">
+      <i class="bi bi-shield-lock me-1"></i>Default admin: <strong>admin</strong> / <strong>admin123</strong>
+    </div>
+  </div>
+</div>
+{% endblock %}

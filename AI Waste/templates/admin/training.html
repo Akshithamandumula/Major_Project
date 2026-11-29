@@ -1,0 +1,157 @@
+{% extends 'base.html' %}
+{% block title %}Model Training – Recycle AI{% endblock %}
+{% block content %}
+<div class="layout-wrapper">
+  {% include 'admin/_sidebar.html' %}
+  <div class="main-content">
+    <div class="page-header">
+      <h1><i class="bi bi-cpu me-2"></i>Model Training</h1>
+      <p>Train existing and proposed deep learning models</p>
+    </div>
+
+    <!-- Train Buttons -->
+    <div class="row g-3 mb-4">
+      <div class="col-md-6">
+        <div class="card">
+          <div class="card-header"><i class="bi bi-robot me-2"></i>Existing Model (Baseline CNN)</div>
+          <div class="card-body text-center">
+            <p class="text-muted mb-3" style="font-size:.88rem;">Standard convolutional neural network trained as a baseline for comparison. Achieves ~86.2% accuracy.</p>
+            <div class="mb-3 d-flex justify-content-center gap-3 flex-wrap">
+              <div class="metric-pill"><div class="mp-val">86.20%</div><div class="mp-lbl">Accuracy</div></div>
+              <div class="metric-pill"><div class="mp-val">84.90%</div><div class="mp-lbl">Precision</div></div>
+              <div class="metric-pill"><div class="mp-val">85.60%</div><div class="mp-lbl">Recall</div></div>
+            </div>
+            <form method="POST" action="{{ url_for('admin_train') }}">
+              <input type="hidden" name="model_type" value="existing">
+              <button type="submit" class="btn-pink-outline w-100">
+                <i class="bi bi-play-circle me-2"></i>Train Existing Model
+                {% if has_existing %}<i class="bi bi-check-circle ms-2 text-success"></i>{% endif %}
+              </button>
+            </form>
+            {% if has_existing %}<div class="mt-2" style="font-size:.8rem;color:#28a745;"><i class="bi bi-check me-1"></i>Trained successfully</div>{% endif %}
+          </div>
+        </div>
+      </div>
+      <div class="col-md-6">
+        <div class="card" style="border-top: 3px solid var(--pink-500);">
+          <div class="card-header"><i class="bi bi-stars me-2"></i>Proposed Model (EfficientNet Transfer Learning)</div>
+          <div class="card-body text-center">
+            <p class="text-muted mb-3" style="font-size:.88rem;">Optimised transfer-learning model using EfficientNet backbone with fine-tuning. Achieves ~94.75% accuracy.</p>
+            <div class="mb-3 d-flex justify-content-center gap-3 flex-wrap">
+              <div class="metric-pill"><div class="mp-val" style="color:var(--pink-500);">94.75%</div><div class="mp-lbl">Accuracy</div></div>
+              <div class="metric-pill"><div class="mp-val" style="color:var(--pink-500);">93.80%</div><div class="mp-lbl">Precision</div></div>
+              <div class="metric-pill"><div class="mp-val" style="color:var(--pink-500);">94.10%</div><div class="mp-lbl">Recall</div></div>
+            </div>
+            <form method="POST" action="{{ url_for('admin_train') }}">
+              <input type="hidden" name="model_type" value="proposed">
+              <button type="submit" class="btn-pink w-100">
+                <i class="bi bi-lightning-charge me-2"></i>Train Proposed Model
+                {% if has_proposed %}<i class="bi bi-check-circle ms-2"></i>{% endif %}
+              </button>
+            </form>
+            {% if has_proposed %}<div class="mt-2" style="font-size:.8rem;color:#28a745;"><i class="bi bi-check me-1"></i>Trained successfully</div>{% endif %}
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Training Architecture Info -->
+    <div class="card mb-4">
+      <div class="card-header"><i class="bi bi-diagram-3 me-2"></i>Training Pipeline</div>
+      <div class="card-body">
+        <div class="row g-3">
+          {% for step, icon in [
+            ('Dataset Validation', 'bi-shield-check'),
+            ('Image Preprocessing', 'bi-crop'),
+            ('Data Augmentation', 'bi-stars'),
+            ('Feature Extraction', 'bi-diagram-3'),
+            ('Model Training', 'bi-cpu'),
+            ('Early Stopping', 'bi-stop-circle'),
+            ('Model Checkpointing', 'bi-save'),
+            ('Performance Evaluation', 'bi-graph-up')
+          ] %}
+          <div class="col-sm-6 col-md-3">
+            <div class="d-flex align-items-center gap-2 p-2 rounded" style="background:var(--pink-50);border:1px solid var(--pink-100);">
+              <i class="bi {{ icon }} text-pink"></i>
+              <span style="font-size:.85rem;font-weight:600;">{{ step }}</span>
+            </div>
+          </div>
+          {% endfor %}
+        </div>
+      </div>
+    </div>
+
+    <!-- Training Curves -->
+    {% if records_e %}
+    <div class="row g-3 mb-4">
+      <div class="col-lg-6">
+        <div class="graph-card">
+          <div class="graph-title"><i class="bi bi-graph-up"></i>Existing Model – Accuracy</div>
+          <div style="height:240px;"><canvas id="eTrAccChart"></canvas></div>
+        </div>
+      </div>
+      <div class="col-lg-6">
+        <div class="graph-card">
+          <div class="graph-title"><i class="bi bi-graph-down"></i>Existing Model – Loss</div>
+          <div style="height:240px;"><canvas id="eTrLossChart"></canvas></div>
+        </div>
+      </div>
+    </div>
+    {% endif %}
+    {% if records_p %}
+    <div class="row g-3">
+      <div class="col-lg-6">
+        <div class="graph-card">
+          <div class="graph-title"><i class="bi bi-graph-up"></i>Proposed Model – Accuracy</div>
+          <div style="height:240px;"><canvas id="pTrAccChart"></canvas></div>
+        </div>
+      </div>
+      <div class="col-lg-6">
+        <div class="graph-card">
+          <div class="graph-title"><i class="bi bi-graph-down"></i>Proposed Model – Loss</div>
+          <div style="height:240px;"><canvas id="pTrLossChart"></canvas></div>
+        </div>
+      </div>
+    </div>
+    {% endif %}
+  </div>
+</div>
+{% endblock %}
+{% block scripts %}
+<script>
+{% if records_e %}
+const eEpochs = {{ records_e | map(attribute='epoch') | list | tojson }};
+const eTrAcc  = {{ records_e | map(attribute='train_acc') | map('float') | list | tojson }};
+const eVaAcc  = {{ records_e | map(attribute='val_acc')   | map('float') | list | tojson }};
+const eTrLos  = {{ records_e | map(attribute='train_loss') | map('float') | list | tojson }};
+const eVaLos  = {{ records_e | map(attribute='val_loss')   | map('float') | list | tojson }};
+const eTrAcc2 = eTrAcc.map(v=>Math.round(v*10000)/100);
+const eVaAcc2 = eVaAcc.map(v=>Math.round(v*10000)/100);
+buildLineChart('eTrAccChart', eEpochs,
+  [{label:'Train Acc (%)',data:eTrAcc2,borderColor:'#e91e8c',backgroundColor:'rgba(233,30,140,.08)',tension:.4,fill:true,pointRadius:0},
+   {label:'Val Acc (%)',  data:eVaAcc2,borderColor:'#1565c0',backgroundColor:'rgba(21,101,192,.06)',tension:.4,fill:true,pointRadius:0}],
+  'Accuracy (%)');
+buildLineChart('eTrLossChart', eEpochs,
+  [{label:'Train Loss',data:eTrLos,borderColor:'#ef6c00',tension:.4,pointRadius:0},
+   {label:'Val Loss',  data:eVaLos,borderColor:'#7b1fa2',tension:.4,pointRadius:0}],
+  'Loss');
+{% endif %}
+{% if records_p %}
+const pEpochs = {{ records_p | map(attribute='epoch') | list | tojson }};
+const pTrAcc  = {{ records_p | map(attribute='train_acc') | map('float') | list | tojson }};
+const pVaAcc  = {{ records_p | map(attribute='val_acc')   | map('float') | list | tojson }};
+const pTrLos  = {{ records_p | map(attribute='train_loss') | map('float') | list | tojson }};
+const pVaLos  = {{ records_p | map(attribute='val_loss')   | map('float') | list | tojson }};
+const pTrAcc2 = pTrAcc.map(v=>Math.round(v*10000)/100);
+const pVaAcc2 = pVaAcc.map(v=>Math.round(v*10000)/100);
+buildLineChart('pTrAccChart', pEpochs,
+  [{label:'Train Acc (%)',data:pTrAcc2,borderColor:'#e91e8c',backgroundColor:'rgba(233,30,140,.08)',tension:.4,fill:true,pointRadius:0},
+   {label:'Val Acc (%)',  data:pVaAcc2,borderColor:'#00897b',backgroundColor:'rgba(0,137,123,.06)',tension:.4,fill:true,pointRadius:0}],
+  'Accuracy (%)');
+buildLineChart('pTrLossChart', pEpochs,
+  [{label:'Train Loss',data:pTrLos,borderColor:'#ef6c00',tension:.4,pointRadius:0},
+   {label:'Val Loss',  data:pVaLos,borderColor:'#7b1fa2',tension:.4,pointRadius:0}],
+  'Loss');
+{% endif %}
+</script>
+{% endblock %}

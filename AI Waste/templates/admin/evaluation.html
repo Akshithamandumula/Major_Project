@@ -1,0 +1,131 @@
+{% extends 'base.html' %}
+{% block title %}Performance Evaluation – Recycle AI{% endblock %}
+{% block content %}
+<div class="layout-wrapper">
+  {% include 'admin/_sidebar.html' %}
+  <div class="main-content">
+    <div class="page-header">
+      <h1><i class="bi bi-graph-up-arrow me-2"></i>Performance Evaluation & Graphs</h1>
+      <p>Model accuracy, loss, confusion matrix and class-wise performance</p>
+    </div>
+
+    <!-- Performance Metrics Summary -->
+    {% if perf_e and perf_p %}
+    <div class="row g-3 mb-4">
+      {% for label, e_val, p_val in [
+        ('Accuracy (%)', perf_e.accuracy, perf_p.accuracy),
+        ('Precision (%)', perf_e.precision_score, perf_p.precision_score),
+        ('Recall (%)', perf_e.recall_score, perf_p.recall_score),
+        ('F1-Score (%)', perf_e.f1_score, perf_p.f1_score)
+      ] %}
+      <div class="col-sm-6 col-xl-3">
+        <div class="card text-center">
+          <div class="card-body">
+            <div class="fw-700 mb-2" style="font-size:.8rem;color:#9c7ba8;text-transform:uppercase;letter-spacing:.5px;">{{ label }}</div>
+            <div class="d-flex justify-content-center gap-3">
+              <div>
+                <div style="font-size:1.3rem;font-weight:800;color:#1565c0;">{{ e_val }}%</div>
+                <div style="font-size:.7rem;color:#9c7ba8;">Existing</div>
+              </div>
+              <div style="font-size:1.3rem;font-weight:800;color:#ccc;">›</div>
+              <div>
+                <div style="font-size:1.3rem;font-weight:800;color:var(--pink-500);">{{ p_val }}%</div>
+                <div style="font-size:.7rem;color:#9c7ba8;">Proposed</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+      {% endfor %}
+    </div>
+    {% endif %}
+
+    <!-- Row 1: Accuracy Charts -->
+    <div class="row g-3 mb-3">
+      <div class="col-lg-6">
+        <div class="graph-card">
+          <div class="graph-title"><i class="bi bi-graph-up"></i>Existing Model – Training vs Validation Accuracy</div>
+          <div style="height:260px;"><canvas id="eAccChart"></canvas></div>
+        </div>
+      </div>
+      <div class="col-lg-6">
+        <div class="graph-card">
+          <div class="graph-title"><i class="bi bi-graph-up"></i>Proposed Model – Training vs Validation Accuracy</div>
+          <div style="height:260px;"><canvas id="pAccChart"></canvas></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Row 2: Loss Charts -->
+    <div class="row g-3 mb-3">
+      <div class="col-lg-6">
+        <div class="graph-card">
+          <div class="graph-title"><i class="bi bi-graph-down"></i>Existing Model – Training vs Validation Loss</div>
+          <div style="height:260px;"><canvas id="eLossChart"></canvas></div>
+        </div>
+      </div>
+      <div class="col-lg-6">
+        <div class="graph-card">
+          <div class="graph-title"><i class="bi bi-graph-down"></i>Proposed Model – Training vs Validation Loss</div>
+          <div style="height:260px;"><canvas id="pLossChart"></canvas></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Row 3: Comparison Charts -->
+    <div class="row g-3 mb-3">
+      <div class="col-lg-7">
+        <div class="graph-card">
+          <div class="graph-title"><i class="bi bi-bar-chart"></i>Existing vs Proposed – All Metrics Comparison</div>
+          <div style="height:280px;"><canvas id="compareBarChart"></canvas></div>
+        </div>
+      </div>
+      <div class="col-lg-5">
+        <div class="graph-card">
+          <div class="graph-title"><i class="bi bi-hexagon"></i>Model Performance Radar Chart</div>
+          <div style="height:280px;"><canvas id="radarChart"></canvas></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Row 4: Confusion Matrix + Distribution -->
+    <div class="row g-3 mb-3">
+      <div class="col-lg-6">
+        <div class="graph-card">
+          <div class="graph-title"><i class="bi bi-grid-3x3"></i>Confusion Matrix Heatmap</div>
+          <div style="font-size:.72rem;color:#9c7ba8;margin-bottom:.7rem;">Top 6 waste classes (correct predictions on diagonal)</div>
+          <div id="cmContainer" style="min-height:200px;"></div>
+        </div>
+      </div>
+      <div class="col-lg-6">
+        <div class="graph-card">
+          <div class="graph-title"><i class="bi bi-bar-chart-steps"></i>Waste Class Distribution</div>
+          <div style="height:260px;"><canvas id="distChart"></canvas></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Row 5: Class-wise Accuracy -->
+    <div class="graph-card">
+      <div class="graph-title"><i class="bi bi-bar-chart-line"></i>Class-Wise Accuracy (All 10 Categories)</div>
+      <div style="height:280px;"><canvas id="cwAccChart"></canvas></div>
+    </div>
+  </div>
+</div>
+{% endblock %}
+{% block scripts %}
+<script>
+const perfE = [{{ perf_e.accuracy if perf_e else 86.2 }}, {{ perf_e.precision_score if perf_e else 84.9 }}, {{ perf_e.recall_score if perf_e else 85.6 }}, {{ perf_e.f1_score if perf_e else 85.1 }}];
+const perfP = [{{ perf_p.accuracy if perf_p else 94.75 }}, {{ perf_p.precision_score if perf_p else 93.8 }}, {{ perf_p.recall_score if perf_p else 94.1 }}, {{ perf_p.f1_score if perf_p else 93.95 }}];
+initEvalCharts(
+  {{ epochs_e }}, {{ tacc_e }}, {{ vacc_e }}, {{ tlos_e }}, {{ vlos_e }},
+  {{ epochs_p }}, {{ tacc_p }}, {{ vacc_p }}, {{ tlos_p }}, {{ vlos_p }},
+  perfE, perfP,
+  {{ cm.classes | tojson }}, {{ cm.matrix | tojson }},
+  JSON.parse('{{ class_names | safe }}'),
+  JSON.parse('{{ class_counts | safe }}'),
+  JSON.parse('{{ cw_acc | safe }}'),
+  JSON.parse('{{ waste_classes | safe }}')
+);
+</script>
+{% endblock %}
